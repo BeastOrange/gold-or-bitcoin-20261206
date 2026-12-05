@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Sequence
 
 ENTRY = (
     "Gold: central banks buy unlevered, sanction-proof bullion, while Bitcoin "
@@ -13,13 +13,13 @@ OUTPUT_PATHS = (
 )
 
 
-def write_entry(line: str) -> Optional[Path]:
-    """Write the entry line with a trailing newline to the first writable path."""
-    payload = f"{line}\n"
-    for path in OUTPUT_PATHS:
+def write_first_writable(paths: Sequence[Path], content: str) -> Optional[Path]:
+    """Write content to the first writable path in paths, creating parent directories."""
+    # Prefer the container output mount first, then system /tmp, then a local workspace path.
+    for path in paths:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload, encoding="utf-8")
+            path.write_text(content, encoding="utf-8")
             return path
         except OSError:
             continue
@@ -27,8 +27,8 @@ def write_entry(line: str) -> Optional[Path]:
 
 
 def main() -> None:
-    """Persist and print the bounty entry line."""
-    write_entry(ENTRY)
+    """Persist the entry line with a trailing newline and print it."""
+    write_first_writable(OUTPUT_PATHS, f"{ENTRY}\n")
     print(ENTRY)
 
 
